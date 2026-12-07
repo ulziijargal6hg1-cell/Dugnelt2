@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>О.Цэвэгжав "Азарганы ноцолдоон" — Сурагчдын үнэлгээ ба зорилгын биелэлтийн анализ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js графикт зориулсан сан -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- SheetJS (Excel .xlsx болон .csv унших/татах сан) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-parchment: #FAF8F5;
+      --ink-dark: #1E242B;
+      --terracotta: #B85D19;
+      --ochre-gold: #D99B26;
+      --card-surface: #FFFFFF;
+      --border-warm: #E7E0D6;
+    }
+
+    body {
+      background-color: var(--bg-parchment);
+      color: var(--ink-dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-serif-title {
+      font-family: 'Noto Serif', Georgia, serif;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1ECE4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C7BBA8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A89882;
+    }
+
+    /* Print optimization for school documentation */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-break {
+        page-break-before: always;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg {
+        box-shadow: none !important;
+      }
+      .border {
+        border-color: #CCCCCC !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- Дээд навигаци ба Үйлдлийн самбар -->
+  <header class="sticky top-0 z-30 bg-[#1E242B] text-[#FAF8F5] border-b border-stone-700 shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#B85D19] to-[#D99B26] flex items-center justify-center shadow-inner shrink-0">
+          <!-- Уран зургийн бийр ба жааз дүрс -->
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-[#D99B26] font-semibold block">Дүрслэх урлаг • Сургалтын үнэлгээний систем</span>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">О.Цэвэгжав «Азарганы ноцолдоон» — Нэгтгэл ба Анализ</h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="headerCounterBadge" class="px-3 py-1.5 rounded-lg bg-stone-800 border border-stone-600 text-xs font-semibold text-amber-300">
+          0 / 50 сурагч
+        </span>
+        <button onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg bg-[#B85D19] hover:bg-[#9E4D12] text-white text-xs sm:text-sm font-medium transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Жишээ дата оруулах (25 сурагч)
+        </button>
+        <button onclick="exportToExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-medium transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Excel татах
+        </button>
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-white text-xs sm:text-sm font-medium transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Хэвлэх / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. Хичээлийн зорилго ба Бүтээлийн лавлах хэсэг -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Зүүн тал: Сургалтын зорилго ба Урлагийн бүтээлийн танилцуулга -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E7E0D6] p-6 shadow-sm flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-36 h-36 bg-amber-500/10 rounded-bl-full pointer-events-none"></div>
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/80 text-[#B85D19] text-xs font-bold mb-3">
+            <span>МОНГОЛЫН ХОСГҮЙ ҮНЭТ БҮТЭЭЛ • 1958 ОН</span>
+          </div>
+          <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-[#1E242B] mb-2">
+            Сургалтын зорилго: «Монголын хосгүй үнэт нэг бүтээлийг тайлбарлаж тодорхойлох, дүрслэх»
+          </h2>
+          <p class="text-sm text-stone-600 leading-relaxed mb-4">
+            Ардын зураач, Төрийн хошой шагналт <strong>Очирын Цэвэгжавын (1915–1975)</strong> алдарт <strong>«Азарганы ноцолдоон»</strong> (зотон тос, 1958) бүтээл дээр суурилан 50 хүртэлх сурагчийн уран зургийн дүн шинжилгээний тэмдэглэл, гол дүрийг зурсан бүтээл болон өөрийн үнэлгээний баримтыг нэгтгэн зорилгын биелэлтийг хэмжинэ.
+          </p>
+        </div>
+
+        <!-- Үнэлгээний 3 үндсэн шалгуур -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-stone-100">
+          <div class="bg-[#FAF8F5] p-3 rounded-xl border border-[#E7E0D6]">
+            <div class="text-xs font-bold text-[#B85D19] uppercase">1. Тайлбарлах (10 оноо)</div>
+            <div class="text-xs text-stone-600 mt-1">Зохиомж, өнгө, хөдөлгөөн, сэтгэл хөдлөлийг үгээр илэрхийлсэн тэмдэглэл</div>
+          </div>
+          <div class="bg-[#FAF8F5] p-3 rounded-xl border border-[#E7E0D6]">
+            <div class="text-xs font-bold text-[#1E242B] uppercase">2. Дүрслэх (10 оноо)</div>
+            <div class="text-xs text-stone-600 mt-1">Азарганы ноцолдооны гол дүр, анатоми, хүч чадлыг зурсан зураг</div>
+          </div>
+          <div class="bg-[#FAF8F5] p-3 rounded-xl border border-[#E7E0D6]">
+            <div class="text-xs font-bold text-amber-700 uppercase">3. Өөрийн үнэлгээ (10 оноо)</div>
+            <div class="text-xs text-stone-600 mt-1">Сурагчийн өөрийн бүтээлд өгсөн үнэлгээ ба багшийн үнэлгээний бодит байдал</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Баруун тал: Багшийн шалгах лавлах (Түлхүүр элементүүд) -->
+      <div class="lg:col-span-5 bg-[#1E242B] text-[#FAF8F5] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-serif-title text-lg font-bold text-[#D99B26]">«Азарганы ноцолдоон» — Шинжилгээний түлхүүр</h3>
+            <span class="text-xs px-2 py-0.5 rounded bg-stone-700 text-stone-300">Багшийн лавлах</span>
+          </div>
+          <p class="text-xs text-stone-300 mb-3">Сурагчийн тэмдэглэлд дараах урлагийн элементүүдийг тусгасан эсэхийг систем автоматаар илрүүлнэ:</p>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#D99B26] mt-1.5 shrink-0"></span>
+              <span><strong class="text-amber-300">Зохиомж ба Хөдөлгөөн:</strong> Диагональ огцом хөдөлгөөн, хоёр азарганы хүч тэнцүү мөргөлдөөн, тоос шороо манарсан эрч хүч.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#B85D19] mt-1.5 shrink-0"></span>
+              <span><strong class="text-amber-300">Өнгө ба Гэрэл сүүдэр:</strong> Бор, хүрэн, алтлаг шар дулаан өнгөний эрс тэс ялгарал, булчин шөрмөсний тодрол.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+              <span><strong class="text-amber-300">Сэтгэл хөдлөл ба Бэлгэдэл:</strong> Монгол адууны хийморь, тэмцэл, байгалийн догшин сүр хүчийг илэрхийлсэн уран сайхны шийдэл.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="mt-4 pt-3 border-t border-stone-700 flex items-center justify-between text-xs text-stone-400">
+          <span>Тэнцэх босго: ≥ 70% (14/20 багшийн оноо)</span>
+          <span class="text-amber-300 font-medium">Дээд хязгаар: 50 сурагч</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Файл оруулах ба Нэгтгэх удирдлагын хэсэг -->
+    <section class="bg-white rounded-2xl border border-[#E7E0D6] p-5 shadow-sm no-print">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone-100">
+        <div>
+          <h3 class="text-base font-bold text-[#1E242B]">Сурагчдын мэдээлэл ба Зураг файлаар оруулах (50 сурагч хүртэл)</h3>
+          <p class="text-xs text-stone-500 mt-0.5">Excel (.xlsx), CSV, JSON хүснэгтээр бөөнөөр оруулах, эсвэл сурагчдын зургийн файлуудыг (JPG/PNG) олноор нь сонгож нэгтгэнэ үү.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="downloadTemplateCSV()" class="px-3 py-2 rounded-xl border border-[#E7E0D6] hover:bg-[#FAF8F5] text-xs font-semibold text-stone-700 flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-4 h-4 text-[#B85D19]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Загвар файл татах (.csv)
+          </button>
+          <button onclick="openStudentModal()" class="px-3.5 py-2 rounded-xl bg-[#1E242B] hover:bg-stone-800 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+            <svg class="w-4 h-4 text-[#D99B26]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Сурагч гараар нэмэх
+          </button>
+          <button onclick="clearAllStudents()" class="px-3 py-2 rounded-xl border border-red-200 hover:bg-red-50 text-xs font-semibold text-red-700 transition cursor-pointer">
+            Цэвэрлэх
+          </button>
+        </div>
+      </div>
+
+      <!-- Файл чирж оруулах 2 бүс -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <!-- Хүснэгтэн файл оруулах -->
+        <label class="group border-2 border-dashed border-[#D8CFC2] hover:border-[#B85D19] bg-[#FAF8F5]/70 hover:bg-amber-50/40 rounded-xl p-4 flex items-center gap-4 cursor-pointer transition">
+          <input type="file" id="dataFileInput" accept=".csv,.xlsx,.xls,.json" class="hidden" onchange="handleDataFileUpload(event)">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-[#B85D19] flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-[#1E242B]">1. Дүн шинжилгээ ба Онооны файл оруулах</div>
+            <div class="text-xs text-stone-500 mt-0.5">.xlsx, .csv эсвэл .json өргөтгөлтэй файл сонгоно уу (50 мөр хүртэл)</div>
+          </div>
+        </label>
+
+        <!-- Зургийн файлууд бөөнөөр оруулах -->
+        <label class="group border-2 border-dashed border-[#D8CFC2] hover:border-[#1E242B] bg-[#FAF8F5]/70 hover:bg-stone-100/70 rounded-xl p-4 flex items-center gap-4 cursor-pointer transition">
+          <input type="file" id="bulkImageInput" accept="image/*" multiple class="hidden" onchange="handleBulkImageUpload(event)">
+          <div class="w-11 h-11 rounded-xl bg-stone-200 text-[#1E242B] flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-[#1E242B]">2. Сурагчдын зураг ба Өөрийн үнэлгээний зураг оруулах</div>
+            <div class="text-xs text-stone-500 mt-0.5">Олон зургийг зэрэг сонгоно уу (файлын нэрээр сурагчтай автоматаар холбоно)</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Мэдэгдлийн зурвас -->
+      <div id="statusBanner" class="hidden mt-3 px-4 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between"></div>
+    </section>
+
+    <!-- 3. Зорилгод хүрсэн эсэх ДҮГНЭЛТ АНАЛИЗ (Автомат Хянах Самбар) -->
+    <section id="analyticsSection" class="space-y-6">
+      <!-- Дээд 4 KPI Карт -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Карт 1: Зорилгын биелэлт -->
+        <div class="bg-white rounded-2xl border border-[#E7E0D6] p-5 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Зорилгын биелэлт</span>
+            <span id="goalStatusPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-[#B85D19]">Тооцоолж байна</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiAchievementRate" class="text-3xl font-extrabold text-[#1E242B]">0%</span>
+            <span id="kpiAchievedCount" class="text-xs font-medium text-stone-500">(0/0 сурагч)</span>
+          </div>
+          <div class="w-full bg-stone-200 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="kpiAchievementBar" class="bg-gradient-to-r from-[#B85D19] to-[#D99B26] h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-stone-500 mt-2">«Тайлбарлах, тодорхойлох, дүрслэх» босго ≥ 70%</p>
+        </div>
+
+        <!-- Карт 2: Тайлбарлах чадвар -->
+        <div class="bg-white rounded-2xl border border-[#E7E0D6] p-5 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Тайлбарлах / Шинжилгээ</span>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiAvgAnalysis" class="text-3xl font-extrabold text-[#B85D19]">0.0</span>
+            <span class="text-sm font-semibold text-stone-400">/ 10</span>
+          </div>
+          <p id="kpiAnalysisSub" class="text-xs text-stone-600 mt-2">Урлагийн элемент тусгасан дундаж оноо</p>
+        </div>
+
+        <!-- Карт 3: Дүрслэн зурах чадвар -->
+        <div class="bg-white rounded-2xl border border-[#E7E0D6] p-5 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Гол дүрийг дүрслэх зураг</span>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiAvgDrawing" class="text-3xl font-extrabold text-[#1E242B]">0.0</span>
+            <span class="text-sm font-semibold text-stone-400">/ 10</span>
+          </div>
+          <p id="kpiDrawingSub" class="text-xs text-stone-600 mt-2">Азарганы ноцолдооны дүрслэлийн дундаж</p>
+        </div>
+
+        <!-- Карт 4: Өөрийн үнэлгээний бодит байдал -->
+        <div class="bg-white rounded-2xl border border-[#E7E0D6] p-5 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Өөрийн үнэлгээний зөрүү</span>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiAvgSelf" class="text-3xl font-extrabold text-amber-600">0.0</span>
+            <span id="kpiSelfDiff" class="text-xs font-semibold px-2 py-0.5 rounded bg-stone-100 text-stone-700">Зөрүү: 0.0</span>
+          </div>
+          <p id="kpiSelfSub" class="text-xs text-stone-600 mt-2">Сурагчийн өөрийн үнэлгээ ба багшийн үнэлгээ</p>
+        </div>
+      </div>
+
+      <!-- График ба Автомат Дүгнэлтийн тайлан -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Графикууд (5 багана) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E7E0D6] p-5 shadow-sm flex flex-col justify-between space-y-5">
+          <div>
+            <h4 class="text-sm font-bold text-[#1E242B] mb-1">Зорилгын биелэлтийн түвшний тархалт</h4>
+            <p class="text-xs text-stone-500 mb-3">Нийт сурагчдын гүйцэтгэлийн ангилал</p>
+            <div class="h-48 relative">
+              <canvas id="levelDistributionChart"></canvas>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-stone-100">
+            <h4 class="text-sm font-bold text-[#1E242B] mb-1">Чадамж тус бүрийн дундаж харьцуулалт</h4>
+            <p class="text-xs text-stone-500 mb-3">Тайлбарлах vs. Дүрслэх vs. Өөрийн үнэлгээ</p>
+            <div class="h-44 relative">
+              <canvas id="competencyComparisonChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Багшид зориулсан Автомат Дүгнэлт ба Зөвлөмж (7 багана) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E7E0D6] p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#B85D19]"></span>
+                <h3 class="font-serif-title text-lg font-bold text-[#1E242B]">Сургалтын зорилгод хүрсэн эсэх дүгнэлт анализ</h3>
+              </div>
+              <span id="conclusionVerdictBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700">
+                Мэдээлэл хүлээгдэж байна
+              </span>
+            </div>
+
+            <!-- Дүгнэлтийн агуулга -->
+            <div id="narrativeAnalysisContainer" class="mt-4 space-y-4 text-sm text-stone-700 leading-relaxed">
+              <p class="text-stone-500 italic">Сурагчдын мэдээллийг оруулах эсвэл дээрх «Жишээ дата оруулах (25 сурагч)» товчийг дарж дэлгэрэнгүй анализыг харна уу.</p>
+            </div>
+          </div>
+
+          <!-- Дүн шинжилгээний тэмдэглэл дэх түлхүүр үгсийн илрэл -->
+          <div class="mt-5 pt-4 border-t border-stone-100">
+            <div class="text-xs font-bold text-stone-600 uppercase mb-2">Сурагчдын тэмдэглэлд урлагийн ойлголтууд туссан байдал:</div>
+            <div id="keywordStatsContainer" class="flex flex-wrap gap-2">
+              <span class="text-xs text-stone-400">Одоогоор өгөгдөл алга</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 50 сурагчийн Нэгтгэлийн Хүснэгт -->
+    <section class="bg-white rounded-2xl border border-[#E7E0D6] shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-[#E7E0D6] flex flex-wrap items-center justify-between gap-4 bg-[#FAF8F5]/60">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-[#1E242B]">Сурагчдын үнэлгээ ба бүтээлийн нэгтгэлийн хүснэгт</h3>
+          <p class="text-xs text-stone-500">Нийт <strong id="tableCountText" class="text-[#1E242B]">0</strong> сурагч бүртгэгдсэн (Дээд хязгаар 50 сурагч)</p>
+        </div>
+
+        <!-- Хайлт ба Шүүлтүүр -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <input type="text" id="searchInput" oninput="renderTable()" placeholder="Сурагчийн нэр, тэмдэглэл хайх..." class="px-3 py-1.5 rounded-xl border border-[#D8CFC2] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#B85D19] w-56">
+          <select id="filterLevelSelect" onchange="renderTable()" class="px-3 py-1.5 rounded-xl border border-[#D8CFC2] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#B85D19]">
+            <option value="ALL">Бүх түвшин</option>
+            <option value="EXCELLENT">Зорилгод бүрэн хүрсэн (85–100%)</option>
+            <option value="ACHIEVED">Зорилгод хүрсэн (70–84%)</option>
+            <option value="DEVELOPING">Дунд / Хөгжүүлэх (50–69%)</option>
+            <option value="NOT_ACHIEVED">Зорилгод хүрээгүй (&lt;50%)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-[#1E242B] text-[#FAF8F5] text-xs uppercase tracking-wider">
+              <th class="py-3 px-3 font-semibold w-10 text-center">№</th>
+              <th class="py-3 px-3 font-semibold min-w-[140px]">Сурагчийн нэр</th>
+              <th class="py-3 px-3 font-semibold min-w-[230px]">Дүн шинжилгээний тэмдэглэл ба Оноо</th>
+              <th class="py-3 px-3 font-semibold text-center min-w-[110px]">Гол дүрийн зураг</th>
+              <th class="py-3 px-3 font-semibold min-w-[170px]">Өөрийн үнэлгээ (Оноо & Сэтгэгдэл)</th>
+              <th class="py-3 px-3 font-semibold text-center min-w-[135px]">Бүтээл ба Үнэлгээний зураг</th>
+              <th class="py-3 px-3 font-semibold text-center min-w-[130px]">Нийт % / Түвшин</th>
+              <th class="py-3 px-3 font-semibold text-center w-24 no-print">Үйлдэл</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody" class="divide-y divide-stone-200 text-xs sm:text-sm">
+            <!-- JS-ээр дүүргэгдэнэ -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Зураг томруулж харах Lightbox Modal -->
+  <div id="imageLightboxModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeLightbox(event)">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-stone-300" onclick="event.stopPropagation()">
+      <div class="px-5 py-3.5 bg-[#1E242B] text-white flex items-center justify-between">
+        <div>
+          <h4 id="lightboxStudentName" class="font-bold text-base">Сурагчийн бүтээл</h4>
+          <p id="lightboxSubtitle" class="text-xs text-amber-300">Гол дүрийн зураг ба Өөрийн үнэлгээний хуудас</p>
+        </div>
+        <button onclick="closeLightbox()" class="p-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 bg-[#FAF8F5] flex flex-col items-center">
+        <img id="lightboxImage" src="" alt="Сурагчийн зураг" class="max-h-[62vh] w-auto rounded-xl border border-[#E7E0D6] shadow-sm object-contain bg-white">
+        <div id="lightboxNotes" class="w-full mt-4 p-3.5 bg-white rounded-xl border border-[#E7E0D6] text-xs sm:text-sm text-stone-700"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Сурагч нэмэх / засах Modal -->
+  <div id="studentFormModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeStudentModal(event)">
+    <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl border border-[#E7E0D6]" onclick="event.stopPropagation()">
+      <div class="px-6 py-4 bg-[#1E242B] text-white flex items-center justify-between">
+        <h4 id="modalTitle" class="font-bold text-base">Сурагчийн үнэлгээ бүртгэх</h4>
+        <button onclick="closeStudentModal()" class="text-stone-300 hover:text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="studentForm" onsubmit="saveStudentFromForm(event)" class="p-6 space-y-4 text-sm">
+        <input type="hidden" id="editStudentId">
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1">Сурагчийн овог, нэр *</label>
+          <input type="text" id="inputName" required placeholder="Жишээ: Б.Тэмүүлэн" class="w-full px-3.5 py-2 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-[#B85D19]">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Шинжилгээний оноо (0-10) *</label>
+            <input type="number" id="inputAnalysisScore" min="0" max="10" step="0.5" required value="8" class="w-full px-3 py-2 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-[#B85D19]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Гол дүрийн зураг (0-10) *</label>
+            <input type="number" id="inputDrawingScore" min="0" max="10" step="0.5" required value="8" class="w-full px-3 py-2 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-[#B85D19]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Өөрийн үнэлгээ (0-10) *</label>
+            <input type="number" id="inputSelfScore" min="0" max="10" step="0.5" required value="8" class="w-full px-3 py-2 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-[#B85D19]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1">«Азарганы ноцолдоон» дүн шинжилгээний тэмдэглэл *</label>
+          <textarea id="inputAnalysisNote" rows="3" required placeholder="Хоёр азарганы хөдөлгөөн, зохиомж, дулаан бор өнгө, сүр хүчийг хэрхэн тайлбарласан тэмдэглэл..." class="w-full px-3.5 py-2 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-[#B85D19]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1">Сурагчийн өөрийн үнэлгээний тайлбар</label>
+          <input type="text" id="inputSelfNote" placeholder="Жишээ: Азарганы зогсолт, хөдөлгөөнийг сайн гаргасан ч сүүдрийг сайжруулах шаардлагатай." class="w-full px-3.5 py-2 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-[#B85D19]">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1">Зурсан бүтээл ба Өөрийн үнэлгээг харуулсан зураг оруулах</label>
+          <input type="file" id="inputImageFile" accept="image/*" class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-[#B85D19] hover:file:bg-amber-200">
+        </div>
+
+        <div class="pt-3 border-t border-stone-100 flex justify-end gap-2">
+          <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-50 cursor-pointer">Болих</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#B85D19] hover:bg-[#9E4D12] text-white text-xs font-semibold shadow-sm cursor-pointer">Хадгалах</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ҮНДСЭН ТӨЛӨВ БА ТОГТМОЛУУД (Дээд хязгаар: 50 сурагч)
+    // =========================================================================
+    const MAX_STUDENTS = 50;
+    let students = [];
+    let levelChartInstance = null;
+    let compChartInstance = null;
+
+    // Урлагийн дүн шинжилгээний түлхүүр ойлголтууд
+    const ART_KEYWORDS = [
+      { key: 'хөдөлгөөн', label: 'Хөдөлгөөн / Эрч хүч', stems: ['хөдөлгөөн', 'эрч', 'ноцолдоон', 'тэмцэл', 'догшин'] },
+      { key: 'зохиомж', label: 'Зохиомж / Тэнцвэр', stems: ['зохиомж', 'тэнцвэр', 'диагональ', 'төв', 'байрлал'] },
+      { key: 'өнгө', label: 'Өнгөний зохицол', stems: ['өнгө', 'бор', 'хүрэн', 'шар', 'дулаан', 'тод'] },
+      { key: 'гэрэл', label: 'Гэрэл сүүдэр / Булчин', stems: ['гэрэл', 'сүүдэр', 'булчин', 'тодрол', 'хэлбэр'] },
+      { key: 'сэтгэл', label: 'Сэтгэл хөдлөл / Хийморь', stems: ['сэтгэл', 'хийморь', 'сүр', 'бахархал', 'үнэт'] }
+    ];
+
+    // =========================================================================
+    // 2. ТУСЛАХ ФУНКЦҮҮД (Оноо тооцоолол, Түвшин тодорхойлох, Зураг үүсгэх)
+    // =========================================================================
+    function clampScore(val) {
+      const n = parseFloat(val);
+      if (isNaN(n)) return 0;
+      return Math.max(0, Math.min(10, Math.round(n * 10) / 10));
+    }
+
+    // Багшийн үнэлгээ = Шинжилгээ (10) + Гол дүрийн зураг (10) => 20 оноо буюу 100%
+    function calculateStudentMetrics(s) {
+      const analysis = clampScore(s.analysisScore);
+      const drawing = clampScore(s.drawingScore);
+      const self = clampScore(s.selfScore);
+      const teacherTotal20 = analysis + drawing;
+      const percentage = Math.round((teacherTotal20 / 20) * 100);
+      const teacherAvg10 = teacherTotal20 / 2;
+      const selfDiff = Math.round((self - teacherAvg10) * 10) / 10;
+
+      let levelCode = 'NOT_ACHIEVED';
+      let levelLabel = 'Зорилгод хүрээгүй';
+      let badgeClass = 'bg-red-100 text-red-800 border-red-200';
+
+      if (percentage >= 85) {
+        levelCode = 'EXCELLENT';
+        levelLabel = 'Бүрэн хүрсэн';
+        badgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      } else if (percentage >= 70) {
+        levelCode = 'ACHIEVED';
+        levelLabel = 'Зорилгод хүрсэн';
+        badgeClass = 'bg-amber-100 text-amber-900 border-amber-200';
+      } else if (percentage >= 50) {
+        levelCode = 'DEVELOPING';
+        levelLabel = 'Хөгжүүлэх шаардлагатай';
+        badgeClass = 'bg-orange-100 text-orange-800 border-orange-200';
+      }
+
+      return { analysis, drawing, self, teacherTotal20, percentage, selfDiff, levelCode, levelLabel, badgeClass };
+    }
+
+    function showBanner(message, type = 'info') {
+      const banner = document.getElementById('statusBanner');
+      banner.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200', 'bg-red-50', 'text-red-800', 'border-red-200');
+      banner.classList.add('border');
+      if (type === 'success') {
+        banner.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      } else if (type === 'error') {
+        banner.classList.add('bg-red-50', 'text-red-800', 'border-red-200');
+      } else {
+        banner.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+      }
+      banner.innerHTML = `<span>${message}</span><button onclick="this.parentElement.classList.add('hidden')" class="font-bold ml-4 cursor-pointer">✕</button>`;
+    }
+
+    // Жишээ сурагчдад зориулсан уран зургийн судалбар + өөрийн үнэлгээний хуудасны SVG зураг үүсгэгч
+    function generateArtworkPreviewSVG(studentName, drawingScore, selfScore, seedIndex) {
+      const hue1 = 22 + (seedIndex * 7) % 20;
+      const hue2 = 34 + (seedIndex * 11) % 18;
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" viewBox="0 0 420 260">
+          <rect width="420" height="260" fill="#FAF6EE"/>
+          <!-- Зүүн тал: Гол дүрийг зурсан судалбар зураг -->
+          <rect x="14" y="14" width="235" height="232" rx="10" fill="#F3E7D3" stroke="#C8B69E" stroke-width="2"/>
+          <circle cx="130" cy="120" r="78" fill="hsl(${hue2}, 65%, 82%)" opacity="0.75"/>
+          <!-- Хоёр азарганы динамик дүрслэл (уран сайхны таталбар) -->
+          <path d="M55,185 Q75,115 118,95 Q138,85 145,105 Q130,135 122,185 Z" fill="hsl(${hue1}, 58%, 32%)"/>
+          <path d="M205,185 Q185,110 142,92 Q122,84 118,108 Q135,138 140,185 Z" fill="#2B211A"/>
+          <path d="M85,145 Q130,115 175,148" stroke="#D99B26" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <text x="26" y="36" font-family="sans-serif" font-size="11" font-weight="bold" fill="#5C4938">ГОЛ ДҮРИЙН ЗУРАГ</text>
+          <text x="26" y="234" font-family="sans-serif" font-size="11" fill="#5C4938">Багшийн оноо: ${drawingScore}/10</text>
+          <!-- Баруун тал: Өөрийн үнэлгээний хуудас -->
+          <rect x="262" y="14" width="144" height="232" rx="10" fill="#FFFFFF" stroke="#D6CEC2" stroke-width="1.5"/>
+          <text x="274" y="38" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1E242B">ӨӨРИЙН ҮНЭЛГЭЭ</text>
+          <line x1="274" y1="46" x2="394" y2="46" stroke="#E5DEC9" stroke-width="1.5"/>
+          <text x="274" y="68" font-family="sans-serif" font-size="11" font-weight="bold" fill="#B85D19">${studentName}</text>
+          <rect x="274" y="82" width="120" height="28" rx="6" fill="#FEF3C7"/>
+          <text x="284" y="100" font-family="sans-serif" font-size="12" font-weight="bold" fill="#92400E">Үнэлгээ: ${selfScore} / 10</text>
+          <text x="274" y="132" font-family="sans-serif" font-size="10" fill="#4B5563">✓ Зохиомж гаргалт</text>
+          <text x="274" y="150" font-family="sans-serif" font-size="10" fill="#4B5563">✓ Хөдөлгөөн дүрслэл</text>
+          <text x="274" y="168" font-family="sans-serif" font-size="10" fill="#4B5563">✓ Өнгөний зохицол</text>
+          <circle cx="368" cy="212" r="20" fill="none" stroke="#B85D19" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="355" y="216" font-family="sans-serif" font-size="10" font-weight="bold" fill="#B85D19">${selfScore*10}%</text>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // =========================================================================
+    // 3. ЖИШЭЭ ДАТА (25 СУРАГЧ) ОРУУЛАХ
+    // =========================================================================
+    function loadSampleData() {
+      const sampleList = [
+        { name: "Б.Тэмүүлэн", analysisScore: 9.5, drawingScore: 9.0, selfScore: 9.0, note: "Хоёр азарганы диагональ огцом хөдөлгөөн, тоос шороо манарсан эрч хүч, дулаан бор хүрэн өнгөний эрс ялгарал болон булчин шөрмөсний гэрэл сүүдрийг маш тод тайлбарласан.", selfNote: "Хөдөлгөөн ба булчингийн хүчийг сайн зурсан." },
+        { name: "Э.Анужин", analysisScore: 9.0, drawingScore: 9.5, selfScore: 9.0, note: "О.Цэвэгжав зураач монгол адууны хийморь, сүр хүчийг бодит мэт буулгасан. Зохиомжийн төвд хоёр азарганы мөргөлдөөн сэтгэл хөдөлгөм харагдана.", selfNote: "Зохиомж, өнгөний зохицол сайн болсон гэж үзлээ." },
+        { name: "Г.Билгүүн", analysisScore: 8.5, drawingScore: 8.0, selfScore: 9.5, note: "Азаргануудын ширүүн тэмцэл, хүрэн бор өнгө, хүчтэй хөдөлгөөнийг дүрсэлсэн гайхалтай бүтээл.", selfNote: "Миний зураг яг эх хувь шиг болсон тул 9.5 өглөө." },
+        { name: "С.Мишээл", analysisScore: 9.0, drawingScore: 8.5, selfScore: 8.5, note: "Гэрэл сүүдрийн тодрол, арын дэвсгэрийн алтлаг шар өнгө нь гол дүрийн хоёр азарганы сүр хүчийг улам тодотгож өгсөн байна.", selfNote: "Сүүдрийн ялгарлыг илүү сайжруулах боломжтой." },
+        { name: "Д.Энхжин", analysisScore: 7.5, drawingScore: 8.0, selfScore: 7.5, note: "Хоёр азарга ноцолдож буй хөдөлгөөн нь маш амьд, байгалийн догшин уур амьсгалтай.", selfNote: "Азарганы толгой, дэлний хөдөлгөөнийг сайн гаргасан." },
+        { name: "Т.Мөнх-Эрдэнэ", analysisScore: 6.5, drawingScore: 7.0, selfScore: 8.5, note: "Хоёр морь ноцолдож байгаа зураг. Бор өнгө давамгайлсан хүчтэй зураг байна.", selfNote: "Хурдан зурсан ч гайгүй болсон." },
+        { name: "О.Номин-Эрдэнэ", analysisScore: 9.5, drawingScore: 9.0, selfScore: 9.5, note: "Монголын хосгүй үнэт бүтээл болох энэхүү зурагт зохиомжийн тэнцвэр, хөдөлгөөний хэмнэл, сэтгэл хөдлөл, дулаан өнгөний зохицол төгс нэгдсэн.", selfNote: "Шинжилгээ болон зурагтаа бүрэн сэтгэл хангалуун байна." },
+        { name: "Ч.Хүслэн", analysisScore: 8.0, drawingScore: 7.5, selfScore: 7.5, note: "Зохиомжийн хувьд хоёр азарга өөд өөдөөсөө цоройсон хөдөлгөөнтэй, булчингийн зураглал тод.", selfNote: "Хөлийн пропорцийг засах хэрэгтэй санагдсан." },
+        { name: "Н.Төгөлдөр", analysisScore: 5.5, drawingScore: 6.0, selfScore: 8.0, note: "Азарганууд ноцолдож байна. Өнгө нь бараандуу.", selfNote: "Би өөртөө 8 оноо өгсөн." },
+        { name: "Б.Саруул", analysisScore: 8.5, drawingScore: 8.5, selfScore: 8.0, note: "Дулаан бор, хүрэн өнгөөр азарганы хүч чадал, хийморь сэтгэл хөдлөлийг илэрхийлсэн.", selfNote: "Өнгө будалт жигд сайн болсон." },
+        { name: "Л.Амарбаясгалан", analysisScore: 7.0, drawingScore: 7.5, selfScore: 7.0, note: "Хөдөлгөөн ихтэй зохиомжтой, гэрэл сүүдэр сайн ашигласан бүтээл.", selfNote: "Дунд зэрэг сайн зурсан." },
+        { name: "М.Хулан", analysisScore: 9.0, drawingScore: 9.0, selfScore: 8.5, note: "Арын тоосон дундаас тодрох хоёр азарганы булчин шөрмөс, гэрэл сүүдэр, сүр хүч нь үзэгчдэд бодит мэт мэдрэмж төрүүлнэ.", selfNote: "Дэл сүүлний хөдөлгөөнийг нарийн гаргасан." },
+        { name: "П.Даваадорж", analysisScore: 4.5, drawingScore: 5.0, selfScore: 7.5, note: "Хоёр морь зодолдож байгаа зураг.", selfNote: "Зурахад жаахан хэцүү байлаа." },
+        { name: "З.Эгшиглэн", analysisScore: 8.0, drawingScore: 8.5, selfScore: 8.0, note: "Зохиомжийн төвд хүчтэй мөргөлдөөн өрнөж, дулаан шаргал гэрэл нь сэтгэл хөдлөлийг нэмэгдүүлсэн.", selfNote: "Гол дүрийн хэлбэрийг зөв буулгасан." },
+        { name: "Э.Бат-Оргил", analysisScore: 7.5, drawingScore: 7.0, selfScore: 7.5, note: "Азарганы ноцолдооны эрч хүч, бор хүрэн өнгөний ялгарал тод харагдаж байна.", selfNote: "Будалт дээр илүү ажиллах хэрэгтэй." },
+        { name: "Г.Сувд-Эрдэнэ", analysisScore: 8.5, drawingScore: 8.0, selfScore: 8.0, note: "Монгол адууны сүр хүч, хөдөлгөөн, гэрэл сүүдрийн тоглолтыг чадварлаг харуулсан.", selfNote: "Өөрийн үнэлгээ 8 оноо." },
+        { name: "Ц.Тэмүүжин", analysisScore: 6.0, drawingScore: 6.5, selfScore: 6.5, note: "Хүрэн бор өнгөтэй, хоёр азарга цоройсон хөдөлгөөнтэй зураг.", selfNote: "Ерөнхий дүрсийг гаргасан." },
+        { name: "Б.Намуун", analysisScore: 9.5, drawingScore: 9.5, selfScore: 9.0, note: "Зохиомж, өнгөний зохицол, гэрэл сүүдэр, азаргануудын догшин хөдөлгөөн ба монгол ахуйн хийморь бахархлыг гүн гүнзгий илэрхийлжээ.", selfNote: "Хамгийн сайн хичээсэн бүтээл маань." },
+        { name: "Д.Өсөхбаяр", analysisScore: 7.0, drawingScore: 8.0, selfScore: 8.0, note: "Хөдөлгөөн ба булчингийн хүч сайн харагддаг зураг.", selfNote: "Зурах хэсэг нь надад илүү таалагдсан." },
+        { name: "С.Ариунзаяа", analysisScore: 8.0, drawingScore: 7.5, selfScore: 7.5, note: "Дулаан өнгө давамгайлсан, сэтгэл хөдлөл өндөртэй зохиомж.", selfNote: "Тэмдэглэлээ сайн бичсэн гэж бодож байна." },
+        { name: "Т.Гантулга", analysisScore: 5.0, drawingScore: 4.5, selfScore: 7.0, note: "Морины зураг, бор өнгөтэй.", selfNote: "Гүйцэд будаж амжаагүй." },
+        { name: "О.Солонго", analysisScore: 8.5, drawingScore: 9.0, selfScore: 8.5, note: "Гэрэл сүүдэр, хөдөлгөөний хэмнэл, зохиомжийн нягтрал нь О.Цэвэгжавын ур чадварыг харуулна.", selfNote: "Гол дүрийн азаргыг сайн дүрсэлсэн." },
+        { name: "М.Чингүүн", analysisScore: 7.5, drawingScore: 7.5, selfScore: 8.5, note: "Азаргануудын тэмцэл, сүр хүч, хүрэн бор өнгийг сайн ашигласан.", selfNote: "Сайн болсон тул 8.5 оноо." },
+        { name: "Н.Марал", analysisScore: 9.0, drawingScore: 8.5, selfScore: 8.5, note: "Зохиомжийн диагональ шугам, гэрэл сүүдэр, сэтгэл хөдлөлийн хүчийг нарийн мэдэрч бичсэн.", selfNote: "Шинжилгээний хэсэгтээ илүү анхаарсан." },
+        { name: "Б.Эрхэмбаяр", analysisScore: 7.0, drawingScore: 7.0, selfScore: 7.0, note: "Хоёр азарганы хөдөлгөөн, өнгөний зохицол сайн бүтээл.", selfNote: "Зорилгодоо хүрсэн гэж үзэж байна." }
+      ];
+
+      students = sampleList.map((item, idx) => ({
+        id: 'stu_' + (Date.now() + idx),
+        name: item.name,
+        analysisScore: item.analysisScore,
+        drawingScore: item.drawingScore,
+        selfScore: item.selfScore,
+        analysisNote: item.note,
+        selfNote: item.selfNote,
+        imageData: generateArtworkPreviewSVG(item.name, item.drawingScore, item.selfScore, idx + 1)
+      }));
+
+      refreshAll();
+      showBanner('25 сурагчийн жишээ дүн шинжилгээ, зургийн оноо болон өөрийн үнэлгээний зургийг амжилттай нэгтгэлээ.', 'success');
+    }
+
+    // =========================================================================
+    // 4. ФАЙЛААР ОРУУЛАХ (CSV / EXCEL / JSON БА ЗУРГИЙН ФАЙЛУУД)
+    // =========================================================================
+    function downloadTemplateCSV() {
+      const headers = ["Сурагчийн нэр", "Дүн шинжилгээний тэмдэглэл", "Шинжилгээний оноо", "Гол дүрийн зургийн оноо", "Өөрийн үнэлгээний оноо", "Өөрийн үнэлгээний тэмдэглэл"];
+      const rows = [
+        ["Б.Тэмүүлэн", "Хоёр азарганы хөдөлгөөн, зохиомж, дулаан бор өнгө, гэрэл сүүдрийг сайн тайлбарласан.", "9", "8.5", "8.5", "Азарганы хөдөлгөөнийг сайн зурсан."],
+        ["Э.Анужин", "Монголын хосгүй үнэт бүтээлийн сүр хүч, сэтгэл хөдлөлийг тодорхойлсон.", "8.5", "9", "9", "Өнгө ба зохиомж сайн болсон."]
+      ];
+      const csvContent = "\uFEFF" + [headers, ...rows].map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = "Azarganii_Notsoldoon_50_Suragch_Zagvar.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleDataFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const ext = file.name.split('.').pop().toLowerCase();
+      const reader = new FileReader();
+
+      if (ext === 'json') {
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!Array.isArray(parsed)) throw new Error("JSON массив байх ёстой.");
+            importParsedRows(parsed);
+          } catch (err) {
+            showBanner('JSON файл уншихад алдаа гарлаа: ' + err.message, 'error');
+          }
+        };
+        reader.readAsText(file);
+      } else {
+        // SheetJS ашиглан .xlsx, .xls, .csv унших
+        reader.onload = (e) => {
+          try {
+            if (typeof XLSX === 'undefined') {
+              throw new Error("Excel унших сан ачаалагдаагүй байна.");
+            }
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+            importParsedRows(jsonRows);
+          } catch (err) {
+            showBanner('Файл уншихад алдаа гарлаа: ' + err.message, 'error');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+      event.target.value = '';
+    }
+
+    function importParsedRows(rows) {
+      if (!rows || rows.length === 0) {
+        showBanner('Файлд сурагчийн мэдээлэл олдсонгүй.', 'error');
+        return;
+      }
+
+      const availableSlots = MAX_STUDENTS - students.length;
+      if (availableSlots <= 0) {
+        showBanner('Дээд хязгаар болох 50 сурагч дүүрсэн байна.', 'error');
+        return;
+      }
+
+      const sliceRows = rows.slice(0, availableSlots);
+      let addedCount = 0;
+
+      sliceRows.forEach((row, idx) => {
+        // Олон төрлийн баганын нэрийг дэмжинэ
+        const name = row["Сурагчийн нэр"] || row["Нэр"] || row["name"] || row["Student Name"] || `Сурагч ${students.length + idx + 1}`;
+        const analysisNote = row["Дүн шинжилгээний тэмдэглэл"] || row["Тэмдэглэл"] || row["analysisNote"] || row["note"] || "Тэмдэглэл оруулаагүй";
+        const analysisScore = clampScore(row["Шинжилгээний оноо"] ?? row["analysisScore"] ?? 7);
+        const drawingScore = clampScore(row["Гол дүрийн зургийн оноо"] ?? row["Зургийн оноо"] ?? row["drawingScore"] ?? 7);
+        const selfScore = clampScore(row["Өөрийн үнэлгээний оноо"] ?? row["Өөрийн үнэлгээ"] ?? row["selfScore"] ?? 7);
+        const selfNote = row["Өөрийн үнэлгээний тэмдэглэл"] || row["selfNote"] || "";
+
+        if (String(name).trim()) {
+          students.push({
+            id: 'stu_' + Date.now() + '_' + idx,
+            name: String(name).trim(),
+            analysisScore,
+            drawingScore,
+            selfScore,
+            analysisNote: String(analysisNote).trim(),
+            selfNote: String(selfNote).trim(),
+            imageData: generateArtworkPreviewSVG(String(name).trim(), drawingScore, selfScore, students.length + idx + 1)
+          });
+          addedCount++;
+        }
+      });
+
+      refreshAll();
+      const warning = rows.length > availableSlots ? ` (50 сурагчийн хязгаарт багтаан эхний ${addedCount} сурагчийг авлаа)` : '';
+      showBanner(`Файлаас ${addedCount} сурагчийн мэдээллийг амжилттай нэгтгэлээ.${warning}`, 'success');
+    }
+
+    // Бөөнөөр зураг оруулах (Файлын нэрээр сурагчтай тааруулах эсвэл дарааллаар оноох)
+    function handleBulkImageUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      let matchedCount = 0;
+      let createdCount = 0;
+
+      files.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+          const baseFileName = file.name.replace(/\.[^/.]+$/, "").toLowerCase().trim();
+
+          // Эхлээд сурагчийн нэр файлын нэртэй таарч буй эсэхийг шалгана
+          let targetStudent = students.find(s => {
+            const cleanName = s.name.toLowerCase().replace(/\s+/g, '');
+            const cleanFile = baseFileName.replace(/[\s_-]+/g, '');
+            return cleanFile.includes(cleanName) || cleanName.includes(cleanFile);
+          });
+
+          // Хэрэв нэр таарахгүй бол зураггүй эхний сурагчид эсвэл дарааллаар онооно
+          if (!targetStudent && students.length > 0) {
+            targetStudent = students[index % students.length];
+          }
+
+          if (targetStudent) {
+            targetStudent.imageData = dataUrl;
+            matchedCount++;
+          } else if (students.length < MAX_STUDENTS) {
+            // Хэрэв жагсаалт хоосон бол шинэ сурагч үүсгэнэ
+            students.push({
+              id: 'stu_img_' + Date.now() + '_' + index,
+              name: file.name.replace(/\.[^/.]+$/, ""),
+              analysisScore: 7.5,
+              drawingScore: 8.0,
+              selfScore: 8.0,
+              analysisNote: "Зургийн файлаар бүртгэгдсэн сурагч (Тэмдэглэл нэмэх боломжтой).",
+              selfNote: "Зургаар баталгаажуулсан.",
+              imageData: dataUrl
+            });
+            createdCount++;
+          }
+
+          if (index === files.length - 1) {
+            refreshAll();
+            showBanner(`${files.length} зургийн файлыг амжилттай холболоо (${matchedCount} сурагчийн зураг шинэчлэгдэж, ${createdCount} шинэ бүртгэл үүслээ).`, 'success');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    // Нэг сурагчийн мөр дээр шууд зураг солих
+    function handleSingleRowImage(studentId, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const stu = students.find(s => s.id === studentId);
+        if (stu) {
+          stu.imageData = e.target.result;
+          refreshAll();
+          showBanner(`${stu.name} сурагчийн бүтээл ба өөрийн үнэлгээний зургийг шинэчиллээ.`, 'success');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 5. СУРАГЧ НЭМЭХ / ЗАСАХ / УСТГАХ МОДАЛ
+    // =========================================================================
+    function openStudentModal(studentId = null) {
+      if (!studentId && students.length >= MAX_STUDENTS) {
+        showBanner('Дээд хязгаар болох 50 сурагч бүртгэгдсэн байна.', 'error');
+        return;
+      }
+      const modal = document.getElementById('studentFormModal');
+      const form = document.getElementById('studentForm');
+      form.reset();
+      document.getElementById('editStudentId').value = '';
+
+      if (studentId) {
+        const stu = students.find(s => s.id === studentId);
+        if (stu) {
+          document.getElementById('modalTitle').textContent = 'Сурагчийн үнэлгээ засах';
+          document.getElementById('editStudentId').value = stu.id;
+          document.getElementById('inputName').value = stu.name;
+          document.getElementById('inputAnalysisScore').value = stu.analysisScore;
+          document.getElementById('inputDrawingScore').value = stu.drawingScore;
+          document.getElementById('inputSelfScore').value = stu.selfScore;
+          document.getElementById('inputAnalysisNote').value = stu.analysisNote;
+          document.getElementById('inputSelfNote').value = stu.selfNote || '';
+        }
+      } else {
+        document.getElementById('modalTitle').textContent = 'Шинэ сурагч бүртгэх';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeStudentModal(event) {
+      if (!event || event.target.id === 'studentFormModal') {
+        document.getElementById('studentFormModal').classList.add('hidden');
+      }
+    }
+
+    function saveStudentFromForm(event) {
+      event.preventDefault();
+      const editId = document.getElementById('editStudentId').value;
+      const name = document.getElementById('inputName').value.trim();
+      const analysisScore = clampScore(document.getElementById('inputAnalysisScore').value);
+      const drawingScore = clampScore(document.getElementById('inputDrawingScore').value);
+      const selfScore = clampScore(document.getElementById('inputSelfScore').value);
+      const analysisNote = document.getElementById('inputAnalysisNote').value.trim();
+      const selfNote = document.getElementById('inputSelfNote').value.trim();
+      const imageInput = document.getElementById('inputImageFile');
+
+      const finalizeSave = (imgDataUrl) => {
+        if (editId) {
+          const idx = students.findIndex(s => s.id === editId);
+          if (idx !== -1) {
+            students[idx] = {
+              ...students[idx],
+              name,
+              analysisScore,
+              drawingScore,
+              selfScore,
+              analysisNote,
+              selfNote,
+              imageData: imgDataUrl || students[idx].imageData
+            };
+          }
+          showBanner(`${name} сурагчийн мэдээллийг шинэчиллээ.`, 'success');
+        } else {
+          students.push({
+            id: 'stu_' + Date.now(),
+            name,
+            analysisScore,
+            drawingScore,
+            selfScore,
+            analysisNote,
+            selfNote,
+            imageData: imgDataUrl || generateArtworkPreviewSVG(name, drawingScore, selfScore, students.length + 1)
+          });
+          showBanner(`${name} сурагчийг жагсаалтад нэмлээ.`, 'success');
+        }
+        closeStudentModal();
+        refreshAll();
+      };
+
+      if (imageInput.files && imageInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => finalizeSave(e.target.result);
+        reader.readAsDataURL(imageInput.files[0]);
+      } else {
+        finalizeSave(null);
+      }
+    }
+
+    function deleteStudent(id) {
+      students = students.filter(s => s.id !== id);
+      refreshAll();
+    }
+
+    function clearAllStudents() {
+      students = [];
+      refreshAll();
+      showBanner('Бүх сурагчийн мэдээллийг цэвэрлэлээ.', 'info');
+    }
+
+    // Lightbox томруулж харах
+    function openLightbox(studentId) {
+      const stu = students.find(s => s.id === studentId);
+      if (!stu) return;
+      const m = calculateStudentMetrics(stu);
+      document.getElementById('lightboxStudentName').textContent = `${stu.name} — Бүтээл ба Өөрийн үнэлгээ`;
+      document.getElementById('lightboxSubtitle').textContent = `Шинжилгээ: ${m.analysis}/10 | Гол дүрийн зураг: ${m.drawing}/10 | Өөрийн үнэлгээ: ${m.self}/10 (${m.percentage}%)`;
+      document.getElementById('lightboxImage').src = stu.imageData;
+      document.getElementById('lightboxNotes').innerHTML = `
+        <div class="mb-1.5"><strong class="text-[#B85D19]">Дүн шинжилгээний тэмдэглэл:</strong> ${stu.analysisNote}</div>
+        <div><strong class="text-[#1E242B]">Өөрийн үнэлгээний тайлбар:</strong> ${stu.selfNote || 'Тайлбар бичээгүй'}</div>
+      `;
+      document.getElementById('imageLightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox(event) {
+      if (!event || event.target.id === 'imageLightboxModal') {
+        document.getElementById('imageLightboxModal').classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 6. ХҮСНЭГТ ЗУРАХ БА ШҮҮХ
+    // =========================================================================
+    function renderTable() {
+      const tbody = document.getElementById('studentsTableBody');
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filterLevel = document.getElementById('filterLevelSelect').value;
+
+      document.getElementById('headerCounterBadge').textContent = `${students.length} / ${MAX_STUDENTS} сурагч`;
+      document.getElementById('tableCountText').textContent = students.length;
+
+      const filtered = students.filter(s => {
+        const m = calculateStudentMetrics(s);
+        const matchesSearch = s.name.toLowerCase().includes(search) || s.analysisNote.toLowerCase().includes(search);
+        const matchesLevel = filterLevel === 'ALL' || m.levelCode === filterLevel;
+        return matchesSearch && matchesLevel;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-12 px-4 text-center text-stone-500">
+              <div class="max-w-md mx-auto">
+                <p class="font-semibold text-stone-700 mb-1">Одоогоор харуулах сурагчийн мэдээлэл алга</p>
+                <p class="text-xs">Дээрх <strong>«Жишээ дата оруулах (25 сурагч)»</strong> товчийг дарах эсвэл Excel/CSV файл, сурагчийн зураг оруулж эхэлнэ үү.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s, idx) => {
+        const m = calculateStudentMetrics(s);
+        const diffSign = m.selfDiff > 0 ? `+${m.selfDiff}` : `${m.selfDiff}`;
+        const diffColor = Math.abs(m.selfDiff) <= 1 ? 'text-emerald-700' : (m.selfDiff > 1 ? 'text-amber-700' : 'text-blue-700');
+
+        return `
+          <tr class="hover:bg-[#FAF8F5] transition align-top">
+            <td class="py-3 px-3 text-center font-semibold text-stone-500">${idx + 1}</td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-[#1E242B]">${s.name}</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">Багшийн нийт: ${m.teacherTotal20}/20</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-[#B85D19] font-bold text-xs">${m.analysis} / 10</span>
+                <span class="text-[11px] text-stone-400">Шинжилгээний оноо</span>
+              </div>
+              <p class="text-xs text-stone-700 line-clamp-2 leading-relaxed" title="${s.analysisNote}">${s.analysisNote}</p>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-stone-100 text-[#1E242B] font-bold text-xs border border-stone-200">
+                ${m.drawing} / 10
+              </span>
+            </td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-bold text-stone-800 text-xs">${m.self} / 10</span>
+                <span class="text-[11px] font-medium ${diffColor}">(Зөрүү: ${diffSign})</span>
+              </div>
+              <p class="text-[11px] text-stone-500 line-clamp-2">${s.selfNote || '—'}</p>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <div class="inline-flex flex-col items-center gap-1">
+                <button onclick="openLightbox('${s.id}')" class="group relative w-20 h-12 rounded-lg overflow-hidden border border-[#D8CFC2] shadow-xs cursor-pointer" title="Томруулж харах">
+                  <img src="${s.imageData}" alt="${s.name}" class="w-full h-full object-cover group-hover:scale-105 transition">
+                  <span class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 text-white text-[10px] font-semibold flex items-center justify-center transition">Харах</span>
+                </button>
+                <label class="text-[10px] text-[#B85D19] hover:underline font-semibold cursor-pointer no-print">
+                  Зураг солих
+                  <input type="file" accept="image/*" class="hidden" onchange="handleSingleRowImage('${s.id}', event)">
+                </label>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <div class="font-extrabold text-sm text-[#1E242B]">${m.percentage}%</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${m.badgeClass}">
+                ${m.levelLabel}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-center no-print">
+              <div class="flex items-center justify-center gap-1">
+                <button onclick="openStudentModal('${s.id}')" class="p-1.5 rounded-lg hover:bg-amber-100 text-stone-600 hover:text-[#B85D19] transition cursor-pointer" title="Засах">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button onclick="deleteStudent('${s.id}')" class="p-1.5 rounded-lg hover:bg-red-100 text-stone-500 hover:text-red-700 transition cursor-pointer" title="Устгах">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. ЗОРИЛГЫН БИЕЛЭЛТИЙН АВТОМАТ ДҮГНЭЛТ АНАЛИЗ БА ГРАФИК
+    // =========================================================================
+    function updateAnalyticsAndCharts() {
+      const total = students.length;
+      if (total === 0) {
+        document.getElementById('kpiAchievementRate').textContent = '0%';
+        document.getElementById('kpiAchievedCount').textContent = '(0/0 сурагч)';
+        document.getElementById('kpiAchievementBar').style.width = '0%';
+        document.getElementById('goalStatusPill').textContent = 'Өгөгдөл алга';
+        document.getElementById('kpiAvgAnalysis').textContent = '0.0';
+        document.getElementById('kpiAvgDrawing').textContent = '0.0';
+        document.getElementById('kpiAvgSelf').textContent = '0.0';
+        document.getElementById('kpiSelfDiff').textContent = 'Зөрүү: 0.0';
+        document.getElementById('conclusionVerdictBadge').textContent = 'Мэдээлэл хүлээгдэж байна';
+        document.getElementById('narrativeAnalysisContainer').innerHTML = `<p class="text-stone-500 italic">Сурагчдын мэдээллийг оруулах эсвэл дээрх «Жишээ дата оруулах (25 сурагч)» товчийг дарж дэлгэрэнгүй анализыг харна уу.</p>`;
+        document.getElementById('keywordStatsContainer').innerHTML = `<span class="text-xs text-stone-400">Одоогоор өгөгдөл алга</span>`;
+        renderCharts([0, 0, 0, 0], [0, 0, 0]);
+        return;
+      }
+
+      let sumAnalysis = 0, sumDrawing = 0, sumSelf = 0, sumDiff = 0;
+      let countExcellent = 0, countAchieved = 0, countDeveloping = 0, countNotAchieved = 0;
+      let overEstimators = 0, realisticEstimators = 0, underEstimators = 0;
+
+      const keywordCounts = ART_KEYWORDS.map(kw => ({ ...kw, count: 0 }));
+
+      students.forEach(s => {
+        const m = calculateStudentMetrics(s);
+        sumAnalysis += m.analysis;
+        sumDrawing += m.drawing;
+        sumSelf += m.self;
+        sumDiff += m.selfDiff;
+
+        if (m.levelCode === 'EXCELLENT') countExcellent++;
+        else if (m.levelCode === 'ACHIEVED') countAchieved++;
+        else if (m.levelCode === 'DEVELOPING') countDeveloping++;
+        else countNotAchieved++;
+
+        if (m.selfDiff > 1.0) overEstimators++;
+        else if (m.selfDiff < -1.0) underEstimators++;
+        else realisticEstimators++;
+
+        const lowerNote = s.analysisNote.toLowerCase();
+        keywordCounts.forEach(kw => {
+          if (kw.stems.some(stem => lowerNote.includes(stem))) {
+            kw.count++;
+          }
+        });
+      });
+
+      const avgAnalysis = (sumAnalysis / total).toFixed(1);
+      const avgDrawing = (sumDrawing / total).toFixed(1);
+      const avgSelf = (sumSelf / total).toFixed(1);
+      const avgDiff = (sumDiff / total).toFixed(1);
+
+      const achievedTotal = countExcellent + countAchieved;
+      const achievementRate = Math.round((achievedTotal / total) * 100);
+
+      // KPI Картуудыг шинэчлэх
+      document.getElementById('kpiAchievementRate').textContent = `${achievementRate}%`;
+      document.getElementById('kpiAchievedCount').textContent = `(${achievedTotal}/${total} сурагч)`;
+      document.getElementById('kpiAchievementBar').style.width = `${achievementRate}%`;
+      document.getElementById('kpiAvgAnalysis').textContent = avgAnalysis;
+      document.getElementById('kpiAvgDrawing').textContent = avgDrawing;
+      document.getElementById('kpiAvgSelf').textContent = avgSelf;
+      document.getElementById('kpiSelfDiff').textContent = `Зөрүү: ${avgDiff > 0 ? '+' + avgDiff : avgDiff}`;
+
+      const pill = document.getElementById('goalStatusPill');
+      const verdictBadge = document.getElementById('conclusionVerdictBadge');
+
+      let overallVerdict = '';
+      if (achievementRate >= 80) {
+        pill.textContent = 'Зорилгод бүрэн хүрсэн';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        verdictBadge.textContent = 'ДҮГНЭЛТ: ЗОРИЛГОД АМЖИЛТТАЙ ХҮРСЭН';
+        verdictBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        overallVerdict = `Нийт ${total} сурагчийн <strong>${achievementRate}% (${achievedTotal} сурагч)</strong> нь босго оноог давж, <strong>«Монголын хосгүй үнэт нэг бүтээлийг тайлбарлаж тодорхойлох, дүрслэх»</strong> сургалтын зорилгод амжилттай хүрсэн байна.`;
+      } else if (achievementRate >= 65) {
+        pill.textContent = 'Хангалттай хүрсэн';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900';
+        verdictBadge.textContent = 'ДҮГНЭЛТ: ЗОРИЛГОД ХАНГАЛТТАЙ ХҮРСЭН';
+        verdictBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900';
+        overallVerdict = `Нийт ${total} сурагчийн <strong>${achievementRate}% (${achievedTotal} сурагч)</strong> нь сургалтын зорилгод хүрсэн бөгөөд ангийн гүйцэтгэл хангалттай түвшинд байна. Харин ${countDeveloping + countNotAchieved} сурагчид нэмэлт дэмжлэг шаардлагатай.`;
+      } else {
+        pill.textContent = 'Давтан бататгах';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
+        verdictBadge.textContent = 'ДҮГНЭЛТ: ДАВТАН ХӨГЖҮҮЛЭХ ШААРДЛАГАТАЙ';
+        verdictBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800';
+        overallVerdict = `Нийт ${total} сурагчийн <strong>${achievementRate}% (${achievedTotal} сурагч)</strong> нь зорилгод хүрсэн тул бүтээлийг задлан шинжлэх болон гол дүрийг дүрслэх арга зүйг дахин бататгах шаардлагатай байна.`;
+      }
+
+      // Давуу болон сул талын харьцуулалт
+      const diffSkill = parseFloat(avgDrawing) - parseFloat(avgAnalysis);
+      let skillComparisonText = '';
+      if (diffSkill > 0.4) {
+        skillComparisonText = `Сурагчид бүтээлийг үгээр задлан тайлбарлахаас (дундаж <strong>${avgAnalysis}/10</strong>) илүүтэй <strong>гол дүрийн азаргыг дүрслэн зурах чадвараар (${avgDrawing}/10)</strong> давуу гүйцэтгэл үзүүлсэн байна.`;
+      } else if (diffSkill < -0.4) {
+        skillComparisonText = `Сурагчид «Азарганы ноцолдоон» зургийн утга санаа, уран сайхны шинжийг <strong>тайлбарлан бичих чадвараар (${avgAnalysis}/10)</strong> сайн боловч <strong>дүрслэн зурах гүйцэтгэл (${avgDrawing}/10)</strong> харьцангуй доогуур байна.`;
+      } else {
+        skillComparisonText = `Сурагчдын <strong>тайлбарлан тодорхойлох (${avgAnalysis}/10)</strong> болон <strong>дүрслэн зурах (${avgDrawing}/10)</strong> чадварууд тэнцвэртэй хөгжсөн байна.`;
+      }
+
+      // Хамгийн бага туссан урлагийн ойлголтыг олох
+      const sortedKeywords = [...keywordCounts].sort((a, b) => a.count - b.count);
+      const weakestKw = sortedKeywords[0];
+      const strongestKw = sortedKeywords[sortedKeywords.length - 1];
+
+      // Автомат Дүгнэлт HTML
+      document.getElementById('narrativeAnalysisContainer').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E7E0D6]">
+          <div class="text-xs font-bold text-[#B85D19] uppercase mb-1">1. Зорилгын биелэлтийн ерөнхий дүгнэлт</div>
+          <p>${overallVerdict} Үүнээс <strong>${countExcellent}</strong> сурагч онцгой (85–100%), <strong>${countAchieved}</strong> сурагч хангалттай (70–84%) түвшинд үнэлэгдлээ.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E7E0D6]">
+          <div class="text-xs font-bold text-[#1E242B] uppercase mb-1">2. Тайлбарлах ба Дүрслэх чадварын шинжилгээ</div>
+          <p>${skillComparisonText} Тэмдэглэлүүдэд <strong>«${strongestKw.label}»</strong> хамгийн түгээмэл (${Math.round((strongestKw.count/total)*100)}%) туссан бол <strong>«${weakestKw.label}»</strong> ойлголт харьцангуй цөөн (${Math.round((weakestKw.count/total)*100)}%) дурдагджээ.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E7E0D6]">
+          <div class="text-xs font-bold text-amber-800 uppercase mb-1">3. Өөрийн үнэлгээний бодит байдал ба Багшид өгөх зөвлөмж</div>
+          <p>Сурагчдын <strong>${realisticEstimators}</strong> нь өөрийгөө бодитой үнэлсэн бол <strong>${overEstimators}</strong> сурагч бодит гүйцэтгэлээсээ хэт өндөр үнэлгээ өгсөн байна. Дараагийн хичээлээр <em>«${weakestKw.label}»</em>-ийг уран зурагт хэрхэн шинжлэх болон өөрийн бүтээлийг шалгуур рубрикийн дагуу бодитой дүгнэх дасгал ажиллуулахыг зөвлөж байна.</p>
+        </div>
+      `;
+
+      // Түлхүүр үгсийн статистик харуулах
+      document.getElementById('keywordStatsContainer').innerHTML = keywordCounts.map(kw => {
+        const pct = Math.round((kw.count / total) * 100);
+        return `
+          <span class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-[#E7E0D6] text-xs font-medium text-stone-700">
+            ${kw.label}: <strong class="text-[#B85D19]">${kw.count}/${total}</strong> (${pct}%)
+          </span>
+        `;
+      }).join('');
+
+      renderCharts([countExcellent, countAchieved, countDeveloping, countNotAchieved], [parseFloat(avgAnalysis), parseFloat(avgDrawing), parseFloat(avgSelf)]);
+    }
+
+    function renderCharts(levelData, compData) {
+      if (typeof Chart === 'undefined') return;
+
+      const ctx1 = document.getElementById('levelDistributionChart').getContext('2d');
+      if (levelChartInstance) levelChartInstance.destroy();
+      levelChartInstance = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: ['Бүрэн хүрсэн (85-100%)', 'Зорилгод хүрсэн (70-84%)', 'Хөгжүүлэх (50-69%)', 'Хүрээгүй (<50%)'],
+          datasets: [{
+            data: levelData,
+            backgroundColor: ['#059669', '#D99B26', '#EA580C', '#DC2626'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } }
+            }
+          }
+        }
+      });
+
+      const ctx2 = document.getElementById('competencyComparisonChart').getContext('2d');
+      if (compChartInstance) compChartInstance.destroy();
+      compChartInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['Тайлбарлах (Шинжилгээ)', 'Дүрслэх (Зураг)', 'Өөрийн үнэлгээ'],
+          datasets: [{
+            label: 'Дундаж оноо (10-аас)',
+            data: compData,
+            backgroundColor: ['#B85D19', '#1E242B', '#D99B26'],
+            borderRadius: 8,
+            barThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 10, grid: { color: '#F1ECE4' } },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. EXCEL (.XLSX) ТАТАХ ФУНКЦ
+    // =========================================================================
+    function exportToExcel() {
+      if (students.length === 0) {
+        showBanner('Татах сурагчийн мэдээлэл алга байна.', 'error');
+        return;
+      }
+
+      const exportRows = students.map((s, idx) => {
+        const m = calculateStudentMetrics(s);
+        return {
+          "№": idx + 1,
+          "Сурагчийн нэр": s.name,
+          "Дүн шинжилгээний тэмдэглэл": s.analysisNote,
+          "Шинжилгээний оноо (10)": m.analysis,
+          "Гол дүрийн зургийн оноо (10)": m.drawing,
+          "Багшийн нийт оноо (20)": m.teacherTotal20,
+          "Гүйцэтгэлийн хувь (%)": m.percentage + "%",
+          "Зорилгын түвшин": m.levelLabel,
+          "Өөрийн үнэлгээ (10)": m.self,
+          "Өөрийн үнэлгээний зөрүү": m.selfDiff,
+          "Өөрийн үнэлгээний тэмдэглэл": s.selfNote || ""
+        };
+      });
+
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.json_to_sheet(exportRows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Үнэлгээний нэгтгэл");
+        XLSX.writeFile(wb, "Azarganii_Notsoldoon_Unelgeenii_Negtgel.xlsx");
+      } else {
+        // Fallback CSV
+        const headers = Object.keys(exportRows[0]);
+        const csv = "\uFEFF" + [headers, ...exportRows.map(r => headers.map(h => `"${String(r[h]).replace(/"/g, '""')}"`))].map(e => e.join(",")).join("\n");
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "Azarganii_Notsoldoon_Unelgeenii_Negtgel.csv";
+        a.click();
+      }
+    }
+
+    function refreshAll() {
+      renderTable();
+      updateAnalyticsAndCharts();
+    }
+
+    // Эхлэх үед хоосон төлөвийг зурна
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshAll();
+    });
+  </script>
+</body>
+</html>
